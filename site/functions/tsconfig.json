@@ -10,5 +10,5 @@
     "isolatedModules": true,
     "types": ["@cloudflare/workers-types"]
   },
-  "include": ["."]
+  "include": [".", "../../test/rpc-proxy.test.ts"]
 }

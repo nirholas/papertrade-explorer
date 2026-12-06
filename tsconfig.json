@@ -13,5 +13,5 @@
     "types": ["node"]
   },
   "include": ["src", "test", "site/app.ts"],
-  "exclude": ["site/functions"]
+  "exclude": ["site/functions", "test/rpc-proxy.test.ts"]
 }
