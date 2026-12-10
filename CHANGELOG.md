@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `/api/rpc` now fails over to the second HyperEVM endpoint when the first answers HTTP 200 with a JSON-RPC throttle error worded "rate limit exceeded" (or similar), instead of returning that error to the caller. Result-size errors that share code -32005 stay non-retryable. Fixed in 1981b17 with regression tests in `test/rpc-proxy.test.ts`. Reported by @gjwang in #1.
+
 ## 0.2.0 (2026-10-11)
 
 - Read-only MCP server at `/mcp` (Streamable HTTP, stateless, JSON-RPC batches, SSE negotiation, CORS) with nine tools: search, get_wallet, get_positions, get_intents, lookup_intent, decode_transaction, get_leaderboard, get_trade_history, get_protocol_overview.
