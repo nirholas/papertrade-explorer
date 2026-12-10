@@ -1,19 +1,15 @@
 # Papertrade Explorer
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-0a8f5b?style=flat-square)](LICENSE)
-[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://github.com/nirholas/papertrade-explorer)
 [![HyperEVM](https://img.shields.io/badge/HyperEVM-chain_999-0a8f5b?style=flat-square)](https://papertrade.xyz)
-[![GitHub stars](https://img.shields.io/github/stars/nirholas/papertrade-explorer?style=flat-square&color=0a8f5b)](https://github.com/nirholas/papertrade-explorer/stargazers)
-[![Last commit](https://img.shields.io/github/last-commit/nirholas/papertrade-explorer?style=flat-square&color=0a8f5b)](https://github.com/nirholas/papertrade-explorer/commits/main)
 [![MCP](https://img.shields.io/badge/MCP-streamable_http-4338ca?style=flat-square)](https://papertrade-explorer.pages.dev/docs/mcp/)
-[![Docs](https://img.shields.io/badge/docs-papertrade--explorer.pages.dev-0a8f5b?style=flat-square)](https://papertrade-explorer.pages.dev/docs/)
 [![Unofficial](https://img.shields.io/badge/community-unofficial-lightgrey?style=flat-square)](#the-papertrade-toolkit)
 
 [Live site](https://papertrade-explorer.pages.dev) · [Docs](https://papertrade-explorer.pages.dev/docs/) · [MCP](https://papertrade-explorer.pages.dev/docs/mcp/) · [Issues](https://github.com/nirholas/papertrade-explorer/issues) · [Discussions](https://github.com/nirholas/papertrade-explorer/discussions) · [Papertrade](https://papertrade.xyz) · [Toolkit](#the-papertrade-toolkit)
 
 Unofficial, not affiliated with Papertrade. High leverage can lose your whole margin.
 
-A block-explorer-style site for [Papertrade](https://papertrade.xyz), the fully on-chain 1000x synthetic perps exchange on HyperEVM (chain 999). Paste a wallet, an intent id or a transaction hash and see what happened, live. Read-only: nothing here signs or sends a transaction.
+Papertrade Explorer is an unofficial block-explorer-style web app and read-only MCP server for [Papertrade](https://papertrade.xyz), the fully on-chain 1000x synthetic perps exchange on HyperEVM (chain 999). Paste a wallet, an intent id or a transaction hash and see what happened, live. Read-only: nothing here signs or sends a transaction. The positions it shows are real USDC-margined positions on Papertrade, not simulated paper trades.
 
 ## Use it from your AI
 
@@ -50,7 +46,7 @@ npm install
 npm run dev:site
 ```
 
-Open http://localhost:8792. The SDK is installed from the sibling tarball (`file:../papertrade-sdk-0.1.0.tgz`) until it is on npm.
+Open http://localhost:8792. `package.json` declares Node `^22.20.0 || >=24.5.0`. The one runtime dependency on Papertrade is [`papertrade-sdk`](https://github.com/nirholas/papertrade-sdk), which is not on npm and is installed straight from GitHub (`github:nirholas/papertrade-sdk`), so `npm install` needs network access to github.com. `npm run dev:site` builds the app and starts `wrangler pages dev`.
 
 ## Features
 
@@ -96,7 +92,7 @@ npm run build:site && cd site && npx wrangler pages deploy
 
 ## The Papertrade toolkit
 
-Nine open-source building blocks for [Papertrade](https://papertrade.xyz), the fully on-chain 1000x perps exchange on Hyperliquid HyperEVM. Use them together or on their own.
+Ten open-source building blocks for [Papertrade](https://papertrade.xyz), the fully on-chain 1000x perps exchange on Hyperliquid HyperEVM. Use them together or on their own.
 
 | Project | What it does |
 |---|---|
@@ -110,6 +106,40 @@ Nine open-source building blocks for [Papertrade](https://papertrade.xyz), the f
 | [papertrade-alerts](https://github.com/nirholas/papertrade-alerts) | Know before the liquidation: Telegram, Discord and webhook alerts. |
 | [papertrade-copytrade](https://github.com/nirholas/papertrade-copytrade) | Guard-railed copy-trading CLI. Dry run by default. |
 | [papertrade-x402](https://github.com/nirholas/papertrade-x402) | Pay-per-call intelligence API for AI agents, paid in USDC on Solana or Base. |
+
+## FAQ
+
+### Is Papertrade Explorer official?
+
+No. It is an independent community tool and is not affiliated with Papertrade.
+
+### Can the MCP tools or the site move my funds?
+
+No. Nothing signs or sends a transaction, a deposit, a withdrawal or a stake, and the app never asks for a key or seed phrase. Every tool is annotated `readOnlyHint: true`.
+
+### Do I need an API key or an account?
+
+No. The MCP endpoint `https://papertrade-explorer.pages.dev/mcp` and the REST mirror (`POST /api/tools/{name}`) are public, set no cookies and are rate limited to 60 calls per minute per client. The only optional setting is `PAPERTRADE_API_URL`, which defaults to `https://exchange.papertrade.xyz`.
+
+### What can I look up?
+
+A wallet (balance, open positions with live PnL and bust price, trade history, PAPER and staking, leaderboard rank, session keys), a transaction hash (decoded BatchExecutor calldata with each EIP-712 signature verified), an intent id, a position number, and the leaderboard for 24h, 7d, 30d or all time.
+
+### Why does a 64-character hash return two possibilities?
+
+A 32-byte hash can be a HyperEVM transaction hash or a Papertrade intent id. `search` asks HyperEVM which one it is, so use `decode_transaction` for a transaction and `lookup_intent` for an intent id.
+
+### Why was my intent id not found?
+
+`lookup_intent` scans about the last 6000 blocks (roughly 100 minutes). For older intents call `get_trade_history` for the wallet, which lists settled trades with their transactions.
+
+### Why do PnL values differ from the Papertrade app?
+
+Unrealized PnL here is mark-to-market at the latest one-second mark, before any close-side haircut. A real close can realize slightly less.
+
+### How do I run my own copy?
+
+`npm install`, then `npm run dev:site` for `http://localhost:8792`, and `npm run build:site && cd site && npx wrangler pages deploy` to publish to your own Cloudflare Pages project.
 
 ## Contributing and support
 
